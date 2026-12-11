@@ -47,6 +47,11 @@ public class Visit extends BaseCustomizableData<VisitAttribute> implements Audit
 	@Column(name = "visit_id")
 	private Integer visitId;
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	@ManyToOne(optional = false)
 	@JoinColumn(name = "patient_id")
 	private Patient patient;

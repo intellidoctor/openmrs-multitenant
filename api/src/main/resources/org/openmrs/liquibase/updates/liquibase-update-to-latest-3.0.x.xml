@@ -289,4 +289,22 @@
 		</modifySql>
 	</changeSet>
 
+	<changeSet id="20261211-poc-add-tenant-id" author="poc-tenancy">
+		<comment>PoC: tenant discriminator column on tenant-owned tables; existing rows belong to the root tenant</comment>
+		<addColumn tableName="person"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="person" indexName="person_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="person_name"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="person_name" indexName="person_name_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="obs"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="obs" indexName="obs_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="users"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="users" indexName="users_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="visit"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="visit" indexName="visit_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="encounter"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="encounter" indexName="encounter_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="patient_identifier"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="patient_identifier" indexName="patient_identifier_tenant_id_idx"><column name="tenant_id"/></createIndex>
+	</changeSet>
+
 </databaseChangeLog>

@@ -109,6 +109,10 @@ public class Obs extends BaseFormRecordableOpenmrsData {
 
 	protected Integer obsId;
 
+	// Owning tenant: hbm.xml mapped, so filtered by tenantFilter and stamped at construction
+	@org.hibernate.envers.NotAudited
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
+
 	protected Concept concept;
 
 	protected Date obsDatetime;

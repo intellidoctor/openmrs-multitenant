@@ -62,6 +62,10 @@ public class Person extends BaseChangeableOpenmrsData {
 	@DocumentId
 	protected Integer personId;
 
+	// Owning tenant: hbm.xml mapped, so filtered by tenantFilter and stamped at construction
+	@NotAudited
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
+
 	private Set<PersonAddress> addresses = null;
 
 	private Set<PersonName> names = null;

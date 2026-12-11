@@ -59,6 +59,10 @@ public class PersonName extends BaseChangeableOpenmrsData implements java.io.Ser
 	@DocumentId
 	private Integer personNameId;
 
+	// Owning tenant: hbm.xml mapped, so filtered by tenantFilter and stamped at construction
+	@org.hibernate.envers.NotAudited
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
+
 	@IndexedEmbedded(includeEmbeddedObjectId = true)
 	@AssociationInverseSide(inversePath = @ObjectPath({ @PropertyValue(propertyName = "names") }))
 	private Person person;

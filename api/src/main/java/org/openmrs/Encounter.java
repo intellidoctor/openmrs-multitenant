@@ -55,6 +55,8 @@ import org.openmrs.util.CollectionUtil;
 @Table(name = "encounter")
 @BatchSize(size = 25)
 @Audited
+// Tenant filter for entities still mapped in hbm.xml (Person/Patient, PersonName, Obs), which cannot use @TenantId.
+@org.hibernate.annotations.FilterDef(name = "tenantFilter", defaultCondition = "(:tenantId = 'system' OR tenant_id = :tenantId)", parameters = @org.hibernate.annotations.ParamDef(name = "tenantId", type = String.class, resolver = org.openmrs.tenancy.CurrentTenantSupplier.class), autoEnabled = true, applyToLoadByKey = true)
 public class Encounter extends BaseChangeableOpenmrsData {
 
 	public static final long serialVersionUID = 2L;
@@ -64,6 +66,11 @@ public class Encounter extends BaseChangeableOpenmrsData {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "encounter_id")
 	private Integer encounterId;
+
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
 
 	@Column(name = "encounter_datetime", nullable = false, length = 19)
 	private Date encounterDatetime;

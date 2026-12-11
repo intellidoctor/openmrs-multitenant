@@ -80,8 +80,18 @@
 		</init-param>
 	</filter>
 	<filter-mapping>
-		<filter-name>charsetFilter</filter-name> 
-		<url-pattern>/*</url-pattern> 
+		<filter-name>charsetFilter</filter-name>
+		<url-pattern>/*</url-pattern>
+	</filter-mapping>
+
+	<!-- PoC multi-tenancy: binds the request to a tenant before any Hibernate session or security filter runs -->
+	<filter>
+		<filter-name>TenantFilter</filter-name>
+		<filter-class>org.openmrs.web.filter.TenantFilter</filter-class>
+	</filter>
+	<filter-mapping>
+		<filter-name>TenantFilter</filter-name>
+		<url-pattern>/*</url-pattern>
 	</filter-mapping>
 	
 	<!-- Collapses repeated slashes in the request URI before anything below reads the path, and so

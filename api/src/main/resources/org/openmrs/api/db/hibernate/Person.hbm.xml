@@ -28,6 +28,8 @@
 		<property name="uuid" type="java.lang.String"
 			column="uuid" length="38" unique="true"/>
 
+		<property name="tenantId" type="java.lang.String" column="tenant_id" length="64" not-null="true" update="false" access="field" />
+
 		<property name="gender" type="java.lang.String" column="gender"
 			not-null="false" length="50" />
 
@@ -103,6 +105,8 @@
 	    <property name="patient" type="boolean" insert="false" update="false" lazy="true">
 	    	<formula>case when exists (select * from patient p where p.patient_id = person_id) then 1 else 0 end</formula> 
 	    </property>
+
+		<filter name="tenantFilter" />
 	    		
 	</class>
 </hibernate-mapping>

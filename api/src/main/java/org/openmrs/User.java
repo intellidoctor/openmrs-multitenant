@@ -78,6 +78,11 @@ public class User extends BaseOpenmrsObject implements java.io.Serializable, Att
 	@Column(name = "user_id")
 	private Integer userId;
 
+	@org.hibernate.annotations.TenantId
+	@NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "person_id", nullable = false)
 	@Cascade({ CascadeType.MERGE, CascadeType.PERSIST })

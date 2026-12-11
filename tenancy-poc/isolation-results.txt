@@ -1,0 +1,24 @@
+TEST                                               EXPECTED               ACTUAL                 RESULT
+A reads own patient / visit / encounter / obs      200 200 200 200        200 200 200 200        PASS
+B reads A patient / person by uuid                 404 404                404 404                PASS
+B search name / identifier / person                0 0 0                  0 0 0                  PASS
+B reads A person name by uuid                      404                    404                    PASS
+B reads A visit / encounter / obs                  404 404 404            404 404 404            PASS
+B lists visits / encounters / obs of A             0 0 0                  0 0 0                  PASS
+B updates A person / obs (POST)                    404 404                404 404                PASS
+B deletes A encounter / obs                        404 404                404 404                PASS
+B creates encounter / obs on A patient             400 400                400 400                PASS
+A data unchanged (gender, obs value)               F|secret note tenant A F|secret note tenant A PASS
+TEST                                               EXPECTED     ACTUAL       RESULT
+B creates own patient                              36           36           PASS
+B search own name / identifier (control)           1 1          1 1          PASS
+A search own name (control)                        1            0            FAIL
+A reads B patient by uuid                          404          404          PASS
+A search B name / identifier                       0 0          0 0          PASS
+A cookie reused on A host (control)                true         true         PASS
+A cookie replayed on B host                        false        false        PASS
+B host with A cookie reads A patient               401 403 404  401 403 404  PASS
+root (IP host) sees both tenants' patients         2            0            FAIL
+live-indexed: alice q=Livea -> 1, bob q=Livea -> 0
+rebuild index as root: HTTP 204
+after root reindex: alice q=Tenanta -> 0, alice q=Livea -> 1, bob q=Tenantb -> 1, root q=Tenant -> 2

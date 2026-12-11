@@ -71,6 +71,11 @@ public class PatientIdentifier extends BaseChangeableOpenmrsData implements java
 	@Column(name = "patient_identifier_id", nullable = false)
 	private Integer patientIdentifierId;
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "patient_id", nullable = false)
 	@IndexedEmbedded(includeEmbeddedObjectId = true)
