@@ -1,3 +1,43 @@
+# openmrs-multitenant
+
+This is a fork of [OpenMRS core](https://github.com/openmrs/openmrs-core). It adds
+**multi-tenancy**: one OpenMRS deployment serves many tenants, and each tenant sees only its own data.
+
+> **Status:** proof of concept, not production ready. Not affiliated with or endorsed by OpenMRS Inc.
+
+### What we are doing
+
+A `tenant_id` column (discriminator) is added to core tables. Hibernate 7 `@TenantId` and a tenant
+filter scope every query, load, update and insert to the current tenant. The tenant comes from the
+request host (`a.example.org` → tenant `a`), and a login session is pinned to that tenant.
+
+### Why
+
+- **Each tenant is an individual physician with their own patients.** Tenants must be
+  separated by a strict "Chinese wall": no patient, visit, encounter or observation may cross over.
+- **Location-based filtering was not enough.** The Data Filter module, and a custom module built
+  on top of it, use location as a proxy for the tenant. Testing showed
+  leaks: appointments and, with shared patients, visits and encounters, plus cross-clinic writes.
+- **One instance or database per tenant does not scale** for many individual physicians: a Docker
+  stack or MySQL instance per user costs too much to run.
+- **OpenMRS core 3.0 moved to Hibernate 7**, which supports discriminator multi-tenancy natively.
+  That makes a tenant column in core practical, at the cost of maintaining a fork.
+
+### Details
+
+- [`tenancy-poc/README.md`](tenancy-poc/README.md): how it works, findings and what is not done yet.
+- [`tenancy-poc/isolation-results.txt`](tenancy-poc/isolation-results.txt): cross-tenant isolation test output.
+
+### Working on this fork
+
+- `main` is the default branch and holds the multi-tenancy work. Create feature branches from `main`.
+- `master` mirrors upstream OpenMRS. Merge it into `main` to pick up upstream changes.
+- Open pull requests and issues **in this repository only**. Run `gh repo set-default` once and pick
+  this repository, then `gh pr create --base main`. Do not open PRs, issues or @mentions against
+  `openmrs/openmrs-core`. The OpenMRS sections below describe upstream.
+
+---
+
 <img src="https://talk.openmrs.org/uploads/default/original/2X/f/f1ec579b0398cb04c80a54c56da219b2440fe249.jpg" alt="OpenMRS"/>
 
 [![Build Status](https://github.com/openmrs/openmrs-core/actions/workflows/build.yaml/badge.svg?branch=master)](https://github.com/openmrs/openmrs-core/actions/workflows/build.yaml) [![Coverage Status](https://codecov.io/gh/openmrs/openmrs-core/branch/master/graph/badge.svg)](https://app.codecov.io/gh/openmrs/openmrs-core) [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=openmrs_openmrs-core&amp;metric=alert_status)](https://sonarcloud.io/summary/new_code?id=openmrs_openmrs-core)
