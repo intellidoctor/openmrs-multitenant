@@ -8,7 +8,9 @@ Status: proof of concept, not production ready. Tested 2026-12-11 on an isolated
 
 - **Tenant per request:** `TenantFilter` (web) takes the tenant from the first label of the Host
   header (`a.example.org` → tenant `a`) and pins the HTTP session to it. Hosts without a tenant
-  label (IP, `localhost`) run as the root tenant `system`, which sees all rows.
+  label (IP, `localhost`, `system.…`) get 404, except `/health/alive` and `/health/started`.
+  The root tenant `system`, which sees all rows, is used only by threads without a request
+  (startup, scheduler, daemons).
 - **Hibernate:** `TenantIdentifierResolver` (`hibernate.tenant_identifier_resolver`) gives each
   session its tenant; `system` is root.
 - **Annotated entities** (`User`, `Visit`, `Encounter`, `PatientIdentifier`): `@TenantId`, so
@@ -34,11 +36,11 @@ the database confirmed the target data unchanged and no injected rows.
    `Obs.referenceRange` had to become a `many-to-one` with `not-found="ignore"`.
 2. A full search reindex run as root tags documents with `system`; tenants then miss them.
    Reindexing must run once per tenant.
-3. The root tenant is reachable through an IP/`localhost` host. It must be restricted.
 
 ## Not done
 
 Usernames are still globally unique; tenants were assigned to users by SQL (no onboarding API);
 scheduler and daemon threads run as root; providers, locations, orders, conditions, allergies,
-programs and other tables are not tagged; only the REST module was tested (not the O3 frontend
-or FHIR2).
+programs and other tables are not tagged; concepts, global properties, roles and modules are
+shared, so a tenant user with admin privileges changes them for every tenant; only the REST
+module was tested (not the O3 frontend or FHIR2).

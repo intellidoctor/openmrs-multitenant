@@ -89,8 +89,10 @@ The application is then at `localhost:8080/openmrs`.
 ### Choosing a tenant
 
 The tenant is the first label of the request's host name, if it starts with a letter:
-`a.example` → tenant `a`. Requests to `localhost` or an IP address run as the root tenant `system`,
-which sees every tenant's data.
+`a.example` → tenant `a`. A host that names no tenant (`localhost`, an IP address, `system.example`)
+gets 404, except `/health/alive` and `/health/started`. The root tenant `system`, which sees every
+tenant's data, is not reachable over HTTP: only startup, scheduler and daemon threads run as root,
+and users of tenant `system` (such as `admin`) cannot log in.
 
 To act as tenant `a` locally, send a `Host` header or map a name to `127.0.0.1` in `/etc/hosts`,
 and log in as a user of that tenant:
