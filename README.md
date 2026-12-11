@@ -7,9 +7,11 @@ This is a fork of [OpenMRS core](https://github.com/openmrs/openmrs-core). It ad
 
 ### What we are doing
 
-A `tenant_id` column (discriminator) is added to core tables. Hibernate 7 `@TenantId` and a tenant
-filter scope every query, load, update and insert to the current tenant. The tenant comes from the
-request host (`a.example.org` → tenant `a`), and a login session is pinned to that tenant.
+A `tenant_id` column (discriminator) is added to seven core tables: `person`, `person_name`,
+`patient_identifier`, `users`, `visit`, `encounter` and `obs`. For these entities, Hibernate's
+`@TenantId` or an equivalent tenant filter scopes queries, loads, updates and inserts to the current
+tenant. Other tables (providers, locations, orders and more) are not tagged yet. The tenant comes from
+the request host (`a.example.org` → tenant `a`), and a login session is pinned to that tenant.
 
 ### Why
 
@@ -21,12 +23,14 @@ request host (`a.example.org` → tenant `a`), and a login session is pinned to 
     see the clinic's patients.
   - If the same person is a patient at both of those practices, each practice keeps its own record of
     that patient, and neither can see the other's.
-- **Location-based filtering was not enough.** The Data Filter module, and a custom module built
-  on top of it, use location as a proxy for the tenant. Testing showed
-  leaks: appointments and, with shared patients, visits and encounters, plus cross-clinic writes.
-- **One instance or database per tenant does not scale** for many small practices: a Docker stack or
-  MySQL instance per practice costs too much to run.
-- **OpenMRS core 3.0 moved to Hibernate 7**, which supports discriminator multi-tenancy natively.
+- **Location-based filtering, the approach we tried first, was not enough.** The Data Filter module
+  uses location as a proxy for the tenant. On its own it leaked appointments and, with shared
+  patients, visits and encounters, and it saved cross-tenant updates. A custom module built on it
+  closed most of these gaps, but still accepted an observation posted against another tenant's
+  encounter. This fork does not use location for tenancy.
+- **One instance or database per tenant does not scale.** Each practice would need its own Docker
+  stack or MySQL instance, which is too much infrastructure and storage for many small practices.
+- **OpenMRS core 3.0 runs on Hibernate 7**, which supports discriminator multi-tenancy (`@TenantId`).
   That makes a tenant column in core practical, at the cost of maintaining a fork.
 
 ### Details
@@ -37,8 +41,9 @@ request host (`a.example.org` → tenant `a`), and a login session is pinned to 
 ### Working on this fork
 
 - `main` is the default branch and holds the multi-tenancy work. Create feature branches from `main`.
-- `master` mirrors upstream OpenMRS. Merge it into `main` to pick up upstream changes.
-- Open pull requests and issues **in this repository only**. Run `gh repo set-default` once and pick
+- `master` is a plain copy of upstream OpenMRS `master`. Update it with GitHub's **Sync fork**
+  button, then merge it into `main` to pick up upstream changes.
+- Open pull requests **in this repository only**. Run `gh repo set-default` once and pick
   this repository, then `gh pr create --base main`. Do not open PRs, issues or @mentions against
   `openmrs/openmrs-core`. The OpenMRS sections below describe upstream.
 
