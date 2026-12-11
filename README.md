@@ -1,37 +1,27 @@
 # openmrs-multitenant
 
-This is a fork of [OpenMRS core](https://github.com/openmrs/openmrs-core). It adds
-**multi-tenancy**: one OpenMRS deployment serves many tenants, and each tenant sees only its own data.
+A fork of [OpenMRS core](https://github.com/openmrs/openmrs-core) with **multi-tenancy**: one OpenMRS deployment serves many tenants, and each tenant sees only its own data.
 
 > **Status:** proof of concept, not production ready. Not affiliated with or endorsed by OpenMRS Inc.
 
-### What we are doing
+### Tenants
+
+A tenant is a medical practice with its own patients. It can have one user or several, who share the
+practice's data. No patient, visit, encounter or observation is visible across tenants. Examples:
+
+- A solo physician is one tenant with one user.
+- A clinic with three physicians, a nurse and a receptionist is one tenant with five users, who all
+  see the clinic's patients.
+- If the same person is a patient at both of those practices, each practice keeps its own record of
+  that patient, and neither can see the other's.
+
+### How it works
 
 A `tenant_id` column (discriminator) is added to seven core tables: `person`, `person_name`,
 `patient_identifier`, `users`, `visit`, `encounter` and `obs`. For these entities, Hibernate's
 `@TenantId` or an equivalent tenant filter scopes queries, loads, updates and inserts to the current
 tenant. Other tables (providers, locations, orders and more) are not tagged yet. The tenant comes from
 the request host (`a.example.org` → tenant `a`), and a login session is pinned to that tenant.
-
-### Why
-
-- **A tenant is a medical practice** with its own patients. It can have one user or several, and they
-  share the practice's data. Tenants must be separated by a strict "Chinese wall": no patient, visit,
-  encounter or observation may cross over. For example:
-  - A solo physician is one tenant with one user.
-  - A clinic with three physicians, a nurse and a receptionist is one tenant with five users, who all
-    see the clinic's patients.
-  - If the same person is a patient at both of those practices, each practice keeps its own record of
-    that patient, and neither can see the other's.
-- **Location-based filtering, the approach we tried first, was not enough.** The Data Filter module
-  uses location as a proxy for the tenant. On its own it leaked appointments and, with shared
-  patients, visits and encounters, and it saved cross-tenant updates. A custom module built on it
-  closed most of these gaps, but still accepted an observation posted against another tenant's
-  encounter. This fork does not use location for tenancy.
-- **One instance or database per tenant does not scale.** Each practice would need its own Docker
-  stack or MySQL instance, which is too much infrastructure and storage for many small practices.
-- **OpenMRS core 3.0 runs on Hibernate 7**, which supports discriminator multi-tenancy (`@TenantId`).
-  That makes a tenant column in core practical, at the cost of maintaining a fork.
 
 ### Details
 
