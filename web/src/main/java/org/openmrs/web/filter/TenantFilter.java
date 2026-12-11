@@ -10,6 +10,7 @@
 package org.openmrs.web.filter;
 
 import java.io.IOException;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import jakarta.servlet.FilterChain;
@@ -23,9 +24,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
  * PoC: binds each request to a tenant taken from the first label of the Host header
- * ({@code a.example.org} is tenant {@code a}). Hosts without a tenant label (an IP address,
- * {@code localhost}) run as the root tenant. An HTTP session is pinned to the tenant that created
- * it, so a session cookie replayed on another tenant's host is discarded.
+ * ({@code a.example.org} is tenant {@code a}). The root tenant is never reachable over HTTP: a host
+ * without a valid tenant label (an IP address, {@code localhost}, {@code system.example.org}) gets
+ * 404, except for the health check paths, which read no data and trigger the automatic install. An
+ * HTTP session is pinned to the tenant that created it, so a session cookie replayed on another
+ * tenant's host is discarded.
  */
 public class TenantFilter extends OncePerRequestFilter {
 
@@ -33,10 +36,21 @@ public class TenantFilter extends OncePerRequestFilter {
 
 	private static final Pattern TENANT_LABEL = Pattern.compile("[a-z][a-z0-9-]{0,62}");
 
+	private static final Set<String> HEALTH_PATHS = Set.of("/health/alive", "/health/started");
+
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 	        throws ServletException, IOException {
 		String tenant = tenantFromHost(request.getServerName());
+		if (tenant == null) {
+			if (HEALTH_PATHS.contains(request.getServletPath())) {
+				chain.doFilter(request, response);
+			} else {
+				// setStatus, not sendError: an error dispatch would bypass this filter
+				response.setStatus(HttpServletResponse.SC_NOT_FOUND);
+			}
+			return;
+		}
 		HttpSession session = request.getSession(false);
 		if (session != null) {
 			Object pinned = session.getAttribute(SESSION_TENANT);
@@ -62,18 +76,22 @@ public class TenantFilter extends OncePerRequestFilter {
 		}
 	}
 
+	/**
+	 * @return the tenant named by the host's first label, or {@code null} when the host names no valid
+	 *         tenant; never {@link TenantContext#SYSTEM}
+	 */
 	static String tenantFromHost(String host) {
 		if (host == null) {
-			return TenantContext.SYSTEM;
+			return null;
 		}
 		String lower = host.toLowerCase();
 		int dot = lower.indexOf('.');
 		if (dot <= 0) {
-			return TenantContext.SYSTEM;
+			return null;
 		}
 		String label = lower.substring(0, dot);
 		if (!TENANT_LABEL.matcher(label).matches() || TenantContext.SYSTEM.equals(label)) {
-			return TenantContext.SYSTEM;
+			return null;
 		}
 		return label;
 	}
