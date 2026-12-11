@@ -13,14 +13,19 @@ request host (`a.example.org` → tenant `a`), and a login session is pinned to 
 
 ### Why
 
-- **Each tenant is an individual physician or a clinic with its own patients.** A tenant can have
-  several users (physicians, nurses, staff), who share that tenant's data. Tenants must be separated
-  by a strict "Chinese wall": no patient, visit, encounter or observation may cross over.
+- **A tenant is a medical practice** with its own patients. It can have one user or several, and they
+  share the practice's data. Tenants must be separated by a strict "Chinese wall": no patient, visit,
+  encounter or observation may cross over. For example:
+  - A solo physician is one tenant with one user.
+  - A clinic with three physicians, a nurse and a receptionist is one tenant with five users, who all
+    see the clinic's patients.
+  - If the same person is a patient at both of those practices, each practice keeps its own record of
+    that patient, and neither can see the other's.
 - **Location-based filtering was not enough.** The Data Filter module, and a custom module built
   on top of it, use location as a proxy for the tenant. Testing showed
   leaks: appointments and, with shared patients, visits and encounters, plus cross-clinic writes.
-- **One instance or database per tenant does not scale** for many small tenants: a Docker stack or
-  MySQL instance per physician or clinic costs too much to run.
+- **One instance or database per tenant does not scale** for many small practices: a Docker stack or
+  MySQL instance per practice costs too much to run.
 - **OpenMRS core 3.0 moved to Hibernate 7**, which supports discriminator multi-tenancy natively.
   That makes a tenant column in core practical, at the cost of maintaining a fork.
 
