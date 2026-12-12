@@ -391,4 +391,11 @@
 		<sql>INSERT INTO tenant (tenant_id, name, enabled, date_created) SELECT t.tenant_id, t.tenant_id, TRUE, CURRENT_TIMESTAMP FROM (SELECT tenant_id FROM person UNION SELECT tenant_id FROM users) t WHERE t.tenant_id &lt;&gt; 'system'</sql>
 	</changeSet>
 
+	<changeSet id="20261212-poc-tenant-id-cohort" author="poc-tenancy">
+		<comment>PoC: tenant discriminator on cohort; existing cohorts take the tenant of the user who made them</comment>
+		<addColumn tableName="cohort"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="cohort" indexName="cohort_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE cohort SET tenant_id = COALESCE((SELECT u.tenant_id FROM users u WHERE u.user_id = cohort.creator), 'system')</sql>
+	</changeSet>
+
 </databaseChangeLog>

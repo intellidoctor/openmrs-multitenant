@@ -19,7 +19,7 @@ Status: proof of concept, not production ready. Tested 2026-12-11 on an isolated
 - **Annotated entities** (`Visit`, `Encounter`, `PatientIdentifier`, and the clinical
   entities `Order`, `OrderGroup`, `OrderAttribute`, `Condition`, `Diagnosis`, `Allergy`,
   `AllergyReaction`, `PatientProgram`, `PatientState`, `MedicationDispense`, `PersonAttribute`,
-  `PersonAddress`, `Relationship`, `VisitAttribute`, `EncounterProvider`, `CohortMembership`):
+  `PersonAddress`, `Relationship`, `VisitAttribute`, `EncounterProvider`, `Cohort`, `CohortMembership`):
   `@TenantId`, so Hibernate filters and stamps them. Order subclasses share `orders.tenant_id`.
 - **Shared plus own** (`User`, `Location`, `Provider`, `LocationAttribute`, `ProviderAttribute`):
   `tenantFilter` with `TenantContext.SHARED_OR_OWN` plus a `tenantId` stamped at creation, so a
@@ -74,10 +74,10 @@ the database confirmed the target data unchanged and no injected rows.
 ## Not done
 
 Legacy tasks (`TaskDefinition`) queued at startup run as root, whoever created them, and their table
-is shared, so a tenant user with *Manage Scheduler* sees and changes every tenant's tasks; jobs queued
-before tenants were recorded run as root; bulk HQL or SQL statements bypass the shared-row guard;
-creating a cohort membership over REST returns 201 but writes no row, with or without the tag;
-concepts, global properties, roles and modules are shared and untagged, so a tenant user with admin
-privileges changes them for every tenant; a tenant can add its own attributes or names to a shared
-row; admin appears in tenants' user lists; only the REST module was tested (not the O3 frontend or
-FHIR2).
+is shared, so a tenant user with *Manage Scheduler* sees and changes every tenant's tasks; jobs
+queued before tenants were recorded run as root; bulk HQL or SQL statements bypass the shared-row
+guard; creating a cohort membership over REST writes no row unless the REST module has the fix on
+its `fix/cohort-membership-save` branch; concepts, global properties, roles and modules are shared
+and untagged, so a tenant user with admin privileges changes them for every tenant; a tenant can add
+its own attributes or names to a shared row; admin appears in tenants' user lists; only the REST
+module was tested (not the O3 frontend or FHIR2).
