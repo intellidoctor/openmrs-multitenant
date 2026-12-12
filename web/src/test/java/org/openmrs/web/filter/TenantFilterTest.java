@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 public class TenantFilterTest {
 
-	private final TenantFilter filter = new TenantFilter();
+	private final TenantFilter filter = new TenantFilter(tenant -> !"gone".equals(tenant));
 
 	/**
 	 * Runs the filter and returns the tenant seen inside the chain, or null if the chain did not run.
@@ -54,6 +54,20 @@ public class TenantFilterTest {
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		assertNull(run(host, "/ws/rest/v1/patient", response));
 		assertEquals(404, response.getStatus());
+	}
+
+	@Test
+	public void shouldReturnNotFoundAndNotRunTheChainForAnUnknownOrDisabledTenant() throws Exception {
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		assertNull(run("gone.example.org", "/ws/rest/v1/patient", response));
+		assertEquals(404, response.getStatus());
+	}
+
+	@Test
+	public void shouldLetHealthChecksThroughAsRootForAnUnknownTenant() throws Exception {
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		assertEquals(TenantContext.SYSTEM, run("gone.example.org", "/health/alive", response));
+		assertEquals(200, response.getStatus());
 	}
 
 	@ParameterizedTest
