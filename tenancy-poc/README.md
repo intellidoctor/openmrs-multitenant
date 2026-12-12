@@ -10,7 +10,10 @@ Status: proof of concept, not production ready. Tested 2026-12-11 on an isolated
   header (`a.example.org` → tenant `a`) and pins the HTTP session to it. Hosts without a tenant
   label (IP, `localhost`, `system.…`) get 404, except `/health/alive` and `/health/started`.
   The root tenant `system`, which sees all rows, is used only by threads without a request
-  (startup, scheduler, daemons).
+  (startup, and jobs or daemon threads started from root).
+- **Background work:** a scheduled job records the tenant it was queued from and runs in it, and
+  a daemon thread runs in the tenant of the thread that started it, so a job a tenant user queues
+  sees and writes only that tenant's rows.
 - **Hibernate:** `TenantIdentifierResolver` (`hibernate.tenant_identifier_resolver`) gives each
   session its tenant; `system` is root.
 - **Annotated entities** (`Visit`, `Encounter`, `PatientIdentifier`, and the clinical
@@ -70,11 +73,11 @@ the database confirmed the target data unchanged and no injected rows.
 
 ## Not done
 
-Tenants were assigned to users by SQL (no onboarding API);
-scheduler and daemon threads run as root, and their work bypasses the session check in
-`OpenSessionInViewFilter`; bulk HQL or SQL statements bypass the shared-row guard; creating a
-cohort membership over REST returns 201 but writes no row, with or without the tag; concepts,
-global properties, roles and modules are shared and untagged, so a tenant user with admin
-privileges changes them for every tenant; a tenant can add its own attributes or names to a
-shared row; admin appears in tenants' user lists; only the REST module was tested (not the O3
-frontend or FHIR2).
+Legacy tasks (`TaskDefinition`) queued at startup run as root, whoever created them, and their table
+is shared, so a tenant user with *Manage Scheduler* sees and changes every tenant's tasks; jobs queued
+before tenants were recorded run as root; bulk HQL or SQL statements bypass the shared-row guard;
+creating a cohort membership over REST returns 201 but writes no row, with or without the tag;
+concepts, global properties, roles and modules are shared and untagged, so a tenant user with admin
+privileges changes them for every tenant; a tenant can add its own attributes or names to a shared
+row; admin appears in tenants' user lists; only the REST module was tested (not the O3 frontend or
+FHIR2).
