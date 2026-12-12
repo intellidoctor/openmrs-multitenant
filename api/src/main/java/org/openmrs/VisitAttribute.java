@@ -34,6 +34,11 @@ import org.openmrs.attribute.BaseAttribute;
 @AssociationOverride(name = "owner", joinColumns = @JoinColumn(name = "visit_id", nullable = false))
 public class VisitAttribute extends BaseAttribute<VisitAttributeType, Visit> implements Attribute<VisitAttributeType, Visit> {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "visit_attribute_id")

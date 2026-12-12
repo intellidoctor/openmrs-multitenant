@@ -34,6 +34,11 @@ import org.openmrs.attribute.BaseAttribute;
 @AssociationOverride(name = "owner", joinColumns = @JoinColumn(name = "order_id", nullable = false))
 public class OrderAttribute extends BaseAttribute<OrderAttributeType, Order> implements Attribute<OrderAttributeType, Order> {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "order_attribute_id")

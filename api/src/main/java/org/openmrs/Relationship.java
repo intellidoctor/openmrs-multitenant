@@ -31,6 +31,11 @@ import org.hibernate.envers.Audited;
 @Audited
 public class Relationship extends BaseChangeableOpenmrsData {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	public static final long serialVersionUID = 323423L;
 
 	// Fields
