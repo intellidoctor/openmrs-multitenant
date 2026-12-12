@@ -31,6 +31,8 @@ import org.openmrs.module.Module;
 import org.openmrs.module.ModuleException;
 import org.openmrs.module.ModuleFactory;
 import org.openmrs.scheduler.jobrunr.JobRequestHandlerAdapter;
+import org.openmrs.tenancy.TenantContext;
+import org.openmrs.tenancy.TenantProvisioning;
 import org.openmrs.util.OpenmrsThreadPoolHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,6 +78,7 @@ public final class Daemon {
 		JobRequestHandlerAdapter.setDaemonCallerKey(CALLER_KEY);
 		RolePrivilegeCache.setDaemonCallerKey(CALLER_KEY);
 		GlobalPropertyCache.setDaemonCallerKey(CALLER_KEY);
+		TenantProvisioning.setDaemonCallerKey(CALLER_KEY);
 		// WebDaemon lives in the web module, which the api module cannot reference at compile time, so
 		// hand it the key reflectively.
 		try {
@@ -362,8 +365,11 @@ public final class Daemon {
 	}
 
 	private static <T> Future<T> runInDaemonThreadInternal(Callable<T> callable) {
+		// A daemon thread works in the tenant of the thread that started it; set before the session opens
+		String tenant = TenantContext.get();
 		return OpenmrsThreadPoolHolder.threadExecutor.submit(() -> {
 			isDaemonThread.set(true);
+			TenantContext.set(tenant);
 			try {
 				Context.openSession();
 				return callable.call();
@@ -373,6 +379,7 @@ public final class Daemon {
 				} finally {
 					isDaemonThread.remove();
 					daemonThreadUser.remove();
+					TenantContext.clear();
 				}
 			}
 		});
@@ -383,9 +390,11 @@ public final class Daemon {
 		// since we cannot guarantee that the executor actually started executing the thread, we use a CountDownLatch
 		// to emulate this behaviour when the user submits a Thread. Other runnables are unaffected.
 		CountDownLatch countDownLatch = getCountDownLatch(runnable instanceof Thread);
+		String tenant = TenantContext.get();
 
 		Future<?> result = OpenmrsThreadPoolHolder.threadExecutor.submit(() -> {
 			isDaemonThread.set(true);
+			TenantContext.set(tenant);
 			try {
 				Context.openSession();
 				countDownLatch.countDown();
@@ -396,6 +405,7 @@ public final class Daemon {
 				} finally {
 					isDaemonThread.remove();
 					daemonThreadUser.remove();
+					TenantContext.clear();
 				}
 			}
 		});

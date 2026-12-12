@@ -17,6 +17,7 @@ import org.openmrs.scheduler.TaskContext;
 import org.openmrs.scheduler.TaskData;
 import org.openmrs.scheduler.TaskException;
 import org.openmrs.scheduler.TaskHandler;
+import org.openmrs.tenancy.TenantContext;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.ApplicationContextAware;
 import org.springframework.core.GenericTypeResolver;
@@ -24,6 +25,10 @@ import org.springframework.stereotype.Component;
 
 /**
  * A generic handler that delegates execution to the appropriate {@link TaskHandler}.
+ * <p>
+ * A job runs in the tenant it was queued from, so a job a tenant user queued sees and writes only
+ * that tenant's rows, and its user is looked up in that tenant: system ids are unique only within a
+ * tenant.
  *
  * @since 2.9.0
  */
@@ -53,17 +58,23 @@ public class JobRequestHandlerAdapter implements org.jobrunr.jobs.lambdas.JobReq
 		for (TaskHandler handler : handlers.values()) {
 			Class<?> genericType = GenericTypeResolver.resolveTypeArgument(handler.getClass(), TaskHandler.class);
 			if (genericType != null && genericType.isAssignableFrom(request.getClass())) {
-				Daemon.executeScheduledTaskAsUser(jobRequestAdapter.getUserSystemId(), () -> {
-					try {
-						handler.execute(request, context);
-					} catch (TaskException e) {
-						if (e.isDoNotRetry()) {
-							throw new JobRunrException(e.getMessage(), e.isDoNotRetry(), e);
-						} else {
-							throw e;
+				// Set before Daemon opens the session, so the session and the tenant filter get this tenant
+				TenantContext.set(jobRequestAdapter.getTenantId());
+				try {
+					Daemon.executeScheduledTaskAsUser(jobRequestAdapter.getUserSystemId(), () -> {
+						try {
+							handler.execute(request, context);
+						} catch (TaskException e) {
+							if (e.isDoNotRetry()) {
+								throw new JobRunrException(e.getMessage(), e.isDoNotRetry(), e);
+							} else {
+								throw e;
+							}
 						}
-					}
-				}, daemonCallerKey());
+					}, daemonCallerKey());
+				} finally {
+					TenantContext.clear();
+				}
 				return;
 			}
 		}
