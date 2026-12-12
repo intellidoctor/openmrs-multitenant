@@ -27,6 +27,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
@@ -83,6 +84,7 @@ import org.openmrs.api.context.ContextAuthenticationException;
 import org.openmrs.api.context.ContextMockHelper;
 import org.openmrs.api.context.Credentials;
 import org.openmrs.api.context.UsernamePasswordCredentials;
+import org.openmrs.tenancy.TenantContext;
 import org.openmrs.test.Containers;
 import org.openmrs.test.OpenmrsMetadataHandler;
 import org.openmrs.test.SkipBaseSetup;
@@ -600,6 +602,7 @@ public abstract class BaseContextSensitiveNonTransactionalTest {
 		//person.creator column, historically this was to allow inserting the very first row. Ideally, this should not
 		//be necessary outside of tests because tables are created using liquibase and not autoddl
 		dropNotNullConstraint("person", "creator");
+		setTenantIdDefault();
 		setAutoIncrementOnTablesWithNativeIfNotAssignedIdentityGenerator();
 		executeDataSet(INITIAL_XML_DATASET_PACKAGE_PATH);
 	}
@@ -613,6 +616,28 @@ public abstract class BaseContextSensitiveNonTransactionalTest {
 		for (String table : tables) {
 			getConnection().prepareStatement("ALTER TABLE " + table + " ALTER COLUMN " + table + "_id INT AUTO_INCREMENT")
 			        .execute();
+		}
+	}
+
+	/**
+	 * Hbm2ddl creates the tenant_id columns as not null without the default the liquibase changesets
+	 * give them, so the test datasets, which never set tenant_id, could not be loaded. Rows they insert
+	 * belong to the root tenant, as existing rows do after the migration.
+	 *
+	 * @throws SQLException
+	 */
+	private void setTenantIdDefault() throws SQLException {
+		List<String> tables = new ArrayList<>();
+		try (PreparedStatement ps = getConnection().prepareStatement(
+		    "SELECT TABLE_NAME FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA = SCHEMA() AND COLUMN_NAME = 'TENANT_ID'");
+		        ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				tables.add(rs.getString(1));
+			}
+		}
+		for (String table : tables) {
+			DatabaseUtil.executeSQL(getConnection(),
+			    "ALTER TABLE " + table + " ALTER COLUMN tenant_id SET DEFAULT '" + TenantContext.SYSTEM + "'", false);
 		}
 	}
 
