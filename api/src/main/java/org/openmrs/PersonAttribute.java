@@ -140,6 +140,7 @@ public class PersonAttribute extends BaseChangeableOpenmrsData implements java.i
 	 * @return Returns the PersonAttribute that was passed in, with state copied into it
 	 */
 	protected PersonAttribute copyHelper(PersonAttribute target) {
+		target.tenantId = tenantId;
 		target.setPerson(getPerson());
 		target.setAttributeType(getAttributeType());
 		target.setValue(getValue());

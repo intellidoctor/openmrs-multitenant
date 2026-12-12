@@ -370,6 +370,7 @@ public class Allergy extends BaseFormRecordableOpenmrsData {
 	public void copy(Allergy allergy) {
 		setAllergyId(null);
 		setUuid(UuidUtil.newUuidString());
+		tenantId = allergy.tenantId;
 		setPatient(allergy.getPatient());
 		setAllergen(allergy.getAllergen());
 		setSeverity(allergy.getSeverity());

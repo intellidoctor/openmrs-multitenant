@@ -96,6 +96,7 @@ public class PatientState extends BaseFormRecordableOpenmrsData implements java.
 	 * @return the PatientState that was passed in, with state copied into it
 	 */
 	protected PatientState copyHelper(PatientState target) {
+		target.tenantId = tenantId;
 		target.setPatientProgram(this.getPatientProgram());
 		target.setState(this.getState());
 		target.setStartDate(this.getStartDate());

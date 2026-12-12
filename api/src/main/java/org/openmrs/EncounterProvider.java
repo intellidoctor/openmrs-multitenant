@@ -134,6 +134,7 @@ public class EncounterProvider extends BaseChangeableOpenmrsData {
 	 */
 	public EncounterProvider copy() {
 		EncounterProvider target = new EncounterProvider();
+		target.tenantId = tenantId;
 		target.setChangedBy(getChangedBy());
 		target.setCreator(getCreator());
 		target.setDateChanged(getDateChanged());
