@@ -52,7 +52,12 @@ import org.openmrs.util.CollectionUtil;
 @Cacheable
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @Audited
+@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 public class Location extends BaseCustomizableMetadata<LocationAttribute> implements java.io.Serializable, Attributable<Location>, Address {
+
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
 
 	public static final long serialVersionUID = 455634L;
 
@@ -139,6 +144,7 @@ public class Location extends BaseCustomizableMetadata<LocationAttribute> implem
 	private Location parentLocation;
 
 	@OneToMany(mappedBy = "parentLocation", cascade = CascadeType.ALL)
+	@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 	@BatchSize(size = 100)
 	@OrderBy("name")
 	private Set<Location> childLocations;

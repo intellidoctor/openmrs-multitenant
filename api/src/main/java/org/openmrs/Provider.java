@@ -34,7 +34,12 @@ import org.slf4j.LoggerFactory;
 @Table(name = "provider")
 @Audited
 @AttributeOverrides({ @AttributeOverride(name = "name", column = @Column(name = "name", nullable = true)) })
+@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 public class Provider extends BaseCustomizableMetadata<ProviderAttribute> {
+
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
 
 	private static final Logger log = LoggerFactory.getLogger(Provider.class);
 

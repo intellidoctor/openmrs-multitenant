@@ -32,7 +32,12 @@ import org.openmrs.attribute.BaseAttribute;
 @Entity
 @Table(name = "provider_attribute")
 @AssociationOverride(name = "owner", joinColumns = @JoinColumn(name = "provider_id", nullable = false))
+@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 public class ProviderAttribute extends BaseAttribute<ProviderAttributeType, Provider> implements Attribute<ProviderAttributeType, Provider> {
+
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)

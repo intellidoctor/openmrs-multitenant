@@ -32,7 +32,12 @@ import org.openmrs.attribute.BaseAttribute;
 @Entity
 @Table(name = "location_attribute")
 @AssociationOverride(name = "owner", joinColumns = @JoinColumn(name = "location_id", nullable = false))
+@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 public class LocationAttribute extends BaseAttribute<LocationAttributeType, Location> implements Attribute<LocationAttributeType, Location> {
+
+	@org.hibernate.envers.NotAudited
+	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
