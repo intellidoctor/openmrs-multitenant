@@ -17,12 +17,12 @@ practice's data. No patient, visit, encounter or observation is visible across t
 
 ### How it works
 
-A `tenant_id` column (discriminator) is added to 24 core tables: patients and persons (`person`,
+A `tenant_id` column (discriminator) is added to 25 core tables: patients and persons (`person`,
 `person_name`, `person_address`, `person_attribute`, `relationship`, `patient_identifier`), `users`,
 visits and encounters (`visit`, `visit_attribute`, `encounter`, `encounter_provider`), `obs`, orders
 (`orders`, `order_group`, `order_attribute`), `conditions`, `encounter_diagnosis`, `allergy`,
 `allergy_reaction`, programs (`patient_program`, `patient_state`, `patient_program_attribute`),
-`medication_dispense` and `cohort_member`. For these entities, Hibernate's `@TenantId` or an
+`medication_dispense` and cohorts (`cohort`, `cohort_member`). For these entities, Hibernate's `@TenantId` or an
 equivalent tenant filter scopes queries, loads, updates and inserts to the current tenant. Other
 tables (providers, locations, concepts and more) are not tagged. The tenant comes from
 the request host (`a.example.org` → tenant `a`), and a login session is pinned to that tenant.
