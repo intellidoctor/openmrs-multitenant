@@ -22,6 +22,7 @@ import org.openmrs.api.context.Context;
 import org.openmrs.api.context.ContextAuthenticationException;
 import org.openmrs.api.context.UsernamePasswordCredentials;
 import org.openmrs.api.db.ContextDAO;
+import org.openmrs.api.db.DAOException;
 import org.openmrs.test.jupiter.BaseContextSensitiveNonTransactionalTest;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -84,6 +85,32 @@ public class UserTenancyTest extends BaseContextSensitiveNonTransactionalTest {
 			Context.getUserService().changeQuestionAnswer(Context.getUserService().getUser(ADMIN_USER_ID), "q", "a");
 			return null;
 		}));
+	}
+
+	@Test
+	public void createUser_shouldLetTwoTenantsEachHaveTheSameUsername() {
+		Integer mariaA = inTenant("a", () -> newUser("maria", "Mariapass1A"));
+		Integer mariaB = inTenant("b", () -> newUser("maria", "Mariapass1B"));
+		ContextDAO contextDAO = applicationContext.getBean(ContextDAO.class);
+
+		assertEquals(mariaA, inTenant("a", () -> contextDAO.authenticate("maria", "Mariapass1A").getUserId()));
+		assertEquals(mariaB, inTenant("b", () -> contextDAO.authenticate("maria", "Mariapass1B").getUserId()));
+		assertThrows(ContextAuthenticationException.class,
+		    () -> inTenant("b", () -> contextDAO.authenticate("maria", "Mariapass1A")));
+	}
+
+	@Test
+	public void createUser_shouldRefuseAUsernameAlreadyUsedInTheSameTenantOrBySystem() {
+		inTenant("a", () -> newUser("maria", "Mariapass1A"));
+
+		assertThrows(DAOException.class, () -> inTenant("a", () -> newUser("maria", "Otherpass1")));
+		assertThrows(DAOException.class, () -> inTenant("a", () -> newUser("admin", "Otherpass1")));
+	}
+
+	private Integer newUser(String username, String password) {
+		User user = new User(Context.getPersonService().savePerson(newPerson("Maria", "Souza")));
+		user.setUsername(username);
+		return Context.getUserService().createUser(user, password).getUserId();
 	}
 
 	private static Person newPerson(String given, String family) {
