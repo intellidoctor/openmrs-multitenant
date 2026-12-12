@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.hibernate.FlushMode;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
+import org.openmrs.tenancy.TenantContext;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.orm.jpa.hibernate.SessionHolder;
@@ -34,6 +35,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * This filter binds a {@link SessionHolder} (rather than an {@code EntityManagerHolder}) to ensure
  * compatibility with {@link org.springframework.orm.jpa.hibernate.HibernateTransactionManager},
  * which expects a {@link SessionHolder} in {@link TransactionSynchronizationManager}.
+ * <p>
+ * A request whose session belongs to another tenant than the request is refused with 500, so a
+ * second-level cache entry of one tenant is never served to another.
  *
  * @since 3.0.0
  */
@@ -70,6 +74,16 @@ public class OpenSessionInViewFilter extends OncePerRequestFilter {
 		}
 
 		try {
+			Session session = ((SessionHolder) TransactionSynchronizationManager.getResource(sf)).getSession();
+			Object sessionTenant = session.getTenantIdentifierValue();
+			if (!TenantContext.get().equals(sessionTenant)) {
+				// The cache keys rows by the session's tenant and serves hits without the tenant filter
+				log.error("Refusing request: Hibernate session of tenant {} in a request of tenant {}", sessionTenant,
+				    TenantContext.get());
+				// setStatus, not sendError: an error dispatch would run with the same session
+				response.setStatus(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
+				return;
+			}
 			filterChain.doFilter(request, response);
 		} finally {
 			if (!participate) {
