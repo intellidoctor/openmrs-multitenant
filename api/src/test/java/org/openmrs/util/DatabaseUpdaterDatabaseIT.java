@@ -30,9 +30,10 @@ public class DatabaseUpdaterDatabaseIT extends DatabaseIT {
 	 * files with versions greater than 2.1.x.
 	 *
 	 * This constant needs to be updated when adding new Liquibase update files to openmrs-core.
+	 * It includes the 5 tenancy change sets in liquibase-update-to-latest-3.0.x.xml.
 	 */
 
-	private static final int CHANGE_SET_COUNT_FOR_GREATER_THAN_2_1_X = 924;
+	private static final int CHANGE_SET_COUNT_FOR_GREATER_THAN_2_1_X = 929;
 
 	private static final int CHANGE_SET_COUNT_FOR_2_1_X = 870;
 
