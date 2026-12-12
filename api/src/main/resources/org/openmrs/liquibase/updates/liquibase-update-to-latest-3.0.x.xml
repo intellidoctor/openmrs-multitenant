@@ -377,4 +377,18 @@
 		<sql>UPDATE provider_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM provider o WHERE o.provider_id = provider_attribute.provider_id), 'system')</sql>
 	</changeSet>
 
+	<changeSet id="20261212-poc-tenant-registry" author="poc-tenancy">
+		<preConditions onFail="MARK_RAN">
+			<not><tableExists tableName="tenant"/></not>
+		</preConditions>
+		<comment>PoC: registry of tenants; requests for an unknown or disabled tenant get 404. Tenants that already own persons or users are registered, named after their id</comment>
+		<createTable tableName="tenant">
+			<column name="tenant_id" type="varchar(64)"><constraints primaryKey="true" nullable="false"/></column>
+			<column name="name" type="varchar(255)"><constraints nullable="false"/></column>
+			<column name="enabled" type="boolean" defaultValueBoolean="true"><constraints nullable="false"/></column>
+			<column name="date_created" type="datetime"><constraints nullable="false"/></column>
+		</createTable>
+		<sql>INSERT INTO tenant (tenant_id, name, enabled, date_created) SELECT t.tenant_id, t.tenant_id, TRUE, CURRENT_TIMESTAMP FROM (SELECT tenant_id FROM person UNION SELECT tenant_id FROM users) t WHERE t.tenant_id &lt;&gt; 'system'</sql>
+	</changeSet>
+
 </databaseChangeLog>

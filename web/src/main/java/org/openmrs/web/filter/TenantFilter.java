@@ -11,6 +11,7 @@ package org.openmrs.web.filter;
 
 import java.io.IOException;
 import java.util.Set;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import jakarta.servlet.FilterChain;
@@ -20,6 +21,9 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.openmrs.tenancy.TenantContext;
+import org.openmrs.tenancy.TenantRegistry;
+import org.openmrs.web.Listener;
+import org.springframework.web.context.support.WebApplicationContextUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /**
@@ -28,7 +32,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * without a valid tenant label (an IP address, {@code localhost}, {@code system.example.org}) gets
  * 404, except for the health check paths, which read no data and trigger the automatic install. An
  * HTTP session is pinned to the tenant that created it, so a session cookie replayed on another
- * tenant's host is discarded.
+ * tenant's host is discarded. Once OpenMRS has started, a host whose tenant is not in the tenant
+ * registry, or is disabled there, is treated like a host without a tenant.
  */
 public class TenantFilter extends OncePerRequestFilter {
 
@@ -38,10 +43,26 @@ public class TenantFilter extends OncePerRequestFilter {
 
 	private static final Set<String> HEALTH_PATHS = Set.of("/health/alive", "/health/started");
 
+	private final Predicate<String> activeTenant;
+
+	public TenantFilter() {
+		this.activeTenant = this::isActiveInRegistry;
+	}
+
+	/**
+	 * @param activeTenant tells whether a tenant exists and is enabled
+	 */
+	TenantFilter(Predicate<String> activeTenant) {
+		this.activeTenant = activeTenant;
+	}
+
 	@Override
 	protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
 	        throws ServletException, IOException {
 		String tenant = tenantFromHost(request.getServerName());
+		if (tenant != null && !activeTenant.test(tenant)) {
+			tenant = null;
+		}
 		if (tenant == null) {
 			if (HEALTH_PATHS.contains(request.getServletPath())) {
 				chain.doFilter(request, response);
@@ -74,6 +95,18 @@ public class TenantFilter extends OncePerRequestFilter {
 			}
 			TenantContext.clear();
 		}
+	}
+
+	/**
+	 * Until OpenMRS has started there is no database to ask, and only the startup pages are served, so
+	 * every tenant is let through to them.
+	 */
+	private boolean isActiveInRegistry(String tenant) {
+		if (!Listener.isOpenmrsStarted()) {
+			return true;
+		}
+		return WebApplicationContextUtils.getRequiredWebApplicationContext(getServletContext()).getBean(TenantRegistry.class)
+		        .isActive(tenant);
 	}
 
 	/**
