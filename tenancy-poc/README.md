@@ -24,7 +24,8 @@ Status: proof of concept, not production ready. Tested 2026-12-11 on an isolated
   `PersonName` also show `system` rows that belong to a user, so a tenant can load the creator of
   shared metadata. Login matches only users of the current tenant, and
   `HibernateUserDAO.saveLoginCredential` refuses a tenant session that writes another tenant's
-  password, secret answer or activation key.
+  password, secret answer or activation key. Usernames are unique per tenant: two tenants can
+  each have `maria`, but a tenant can't reuse a system username such as `admin`.
 - **Shared rows are read-only for tenants:** `SharedRowWriteGuardListener` fails the flush (403
   over REST) when a tenant session updates or deletes another tenant's row, or changes one of its
   owning collections (a location's tags, a user's roles). Root may change every row.
@@ -69,7 +70,7 @@ the database confirmed the target data unchanged and no injected rows.
 
 ## Not done
 
-Usernames are still globally unique; tenants were assigned to users by SQL (no onboarding API);
+Tenants were assigned to users by SQL (no onboarding API);
 scheduler and daemon threads run as root, and their work bypasses the session check in
 `OpenSessionInViewFilter`; bulk HQL or SQL statements bypass the shared-row guard; creating a
 cohort membership over REST returns 201 but writes no row, with or without the tag; concepts,
