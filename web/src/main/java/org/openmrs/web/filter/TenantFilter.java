@@ -12,7 +12,6 @@ package org.openmrs.web.filter;
 import java.io.IOException;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -21,6 +20,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.openmrs.tenancy.TenantContext;
+import org.openmrs.tenancy.TenantProvisioning;
 import org.openmrs.tenancy.TenantRegistry;
 import org.openmrs.web.Listener;
 import org.springframework.web.context.support.WebApplicationContextUtils;
@@ -30,18 +30,20 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * PoC: binds each request to a tenant taken from the first label of the Host header
  * ({@code a.example.org} is tenant {@code a}). The root tenant is never reachable over HTTP: a host
  * without a valid tenant label (an IP address, {@code localhost}, {@code system.example.org}) gets
- * 404, except for the health check paths, which read no data and trigger the automatic install. An
- * HTTP session is pinned to the tenant that created it, so a session cookie replayed on another
- * tenant's host is discarded. Once OpenMRS has started, a host whose tenant is not in the tenant
- * registry, or is disabled there, is treated like a host without a tenant.
+ * 404, except for the health check paths, which read no data and trigger the automatic install, and
+ * the tenant operator API under {@code /tenancy}, which requires its own bearer token. An HTTP
+ * session is pinned to the tenant that created it, so a session cookie replayed on another tenant's
+ * host is discarded. Once OpenMRS has started, a host whose tenant is not in the tenant registry,
+ * or is disabled there, is treated like a host without a tenant.
  */
 public class TenantFilter extends OncePerRequestFilter {
 
 	static final String SESSION_TENANT = "org.openmrs.tenancy.tenant";
 
-	private static final Pattern TENANT_LABEL = Pattern.compile("[a-z][a-z0-9-]{0,62}");
-
 	private static final Set<String> HEALTH_PATHS = Set.of("/health/alive", "/health/started");
+
+	/** The tenant operator API, which authorizes its requests itself, with a bearer token */
+	private static final String OPERATOR_PATH = "/tenancy";
 
 	private final Predicate<String> activeTenant;
 
@@ -64,7 +66,7 @@ public class TenantFilter extends OncePerRequestFilter {
 			tenant = null;
 		}
 		if (tenant == null) {
-			if (HEALTH_PATHS.contains(request.getServletPath())) {
+			if (HEALTH_PATHS.contains(request.getServletPath()) || OPERATOR_PATH.equals(request.getServletPath())) {
 				chain.doFilter(request, response);
 			} else {
 				// setStatus, not sendError: an error dispatch would bypass this filter
@@ -123,7 +125,7 @@ public class TenantFilter extends OncePerRequestFilter {
 			return null;
 		}
 		String label = lower.substring(0, dot);
-		if (!TENANT_LABEL.matcher(label).matches() || TenantContext.SYSTEM.equals(label)) {
+		if (!TenantProvisioning.isValidTenantId(label)) {
 			return null;
 		}
 		return label;

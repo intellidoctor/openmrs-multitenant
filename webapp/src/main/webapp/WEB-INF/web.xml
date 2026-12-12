@@ -320,6 +320,16 @@
 		<welcome-file>index.htm</welcome-file>
 	</welcome-file-list>
 	
+	<!-- PoC: the operator's API for onboarding tenants; off unless OMRS_TENANCY_OPERATOR_TOKEN is set -->
+	<servlet>
+		<servlet-name>tenantOperator</servlet-name>
+		<servlet-class>org.openmrs.web.TenantOperatorServlet</servlet-class>
+	</servlet>
+	<servlet-mapping>
+		<servlet-name>tenantOperator</servlet-name>
+		<url-pattern>/tenancy/*</url-pattern>
+	</servlet-mapping>
+
 	<servlet>
 		<servlet-name>openmrs</servlet-name>
 		<servlet-class>org.openmrs.web.DispatcherServlet</servlet-class>
