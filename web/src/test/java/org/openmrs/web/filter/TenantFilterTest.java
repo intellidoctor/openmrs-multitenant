@@ -79,6 +79,18 @@ public class TenantFilterTest {
 	}
 
 	@Test
+	public void shouldLetTheOperatorApiThroughAsRootOnHostWithoutTenant() throws Exception {
+		MockHttpServletResponse response = new MockHttpServletResponse();
+		assertEquals(TenantContext.SYSTEM, run("localhost", "/tenancy", response));
+		assertEquals(200, response.getStatus());
+	}
+
+	@Test
+	public void shouldRunTheOperatorApiAsTheTenantOnATenantHost() throws Exception {
+		assertEquals("a", run("a.example.org", "/tenancy", new MockHttpServletResponse()));
+	}
+
+	@Test
 	public void shouldReturnNotFoundForOtherHealthLikePathOnHostWithoutTenant() throws Exception {
 		MockHttpServletResponse response = new MockHttpServletResponse();
 		assertNull(run("localhost", "/health/alive/x", response));
