@@ -22,6 +22,7 @@ import org.openmrs.Location;
 import org.openmrs.Person;
 import org.openmrs.PersonAddress;
 import org.openmrs.PersonName;
+import org.openmrs.api.context.Context;
 import org.openmrs.test.jupiter.BaseContextSensitiveNonTransactionalTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -72,6 +73,23 @@ public class SecondLevelCacheTenancyTest extends BaseContextSensitiveNonTransact
 		assertServedFromCache("a", PersonAddress.class, addressId);
 
 		assertNull(inSession("b", session -> session.find(PersonAddress.class, addressId)));
+	}
+
+	@Test
+	public void evictEntity_shouldEvictTheCopyATenantCached() {
+		Integer id = inSession("a", session -> {
+			Location location = new Location();
+			location.setName("Evicted Clinic A");
+			session.persist(location);
+			return location.getLocationId();
+		});
+		assertServedFromCache("a", Location.class, id);
+
+		Context.evictEntity(inSession("a", session -> session.find(Location.class, id)));
+
+		long hits = cacheHits(Location.class);
+		assertNotNull(inSession("a", session -> session.find(Location.class, id)));
+		assertEquals(hits, cacheHits(Location.class), "the evicted Location was served from the cache");
 	}
 
 	private Person savePersonWithAddress(Session session) {

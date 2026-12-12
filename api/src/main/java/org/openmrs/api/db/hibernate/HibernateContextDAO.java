@@ -452,7 +452,8 @@ public class HibernateContextDAO implements ContextDAO {
 	 */
 	@Override
 	public void evictEntity(OpenmrsObject obj) {
-		sessionFactory.getCache().evictEntityData(obj.getClass(), obj.getId());
+		// Cache keys carry the tenant, and evicting by id looks for a key with none, so evict the whole type
+		sessionFactory.getCache().evictEntityData(obj.getClass());
 	}
 
 	/**
