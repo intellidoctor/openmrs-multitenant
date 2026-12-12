@@ -11,6 +11,7 @@ package org.openmrs;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -41,7 +42,9 @@ public class ObsReferenceRange extends BaseReferenceRange {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Integer obsReferenceRangeId;
 
-	@OneToOne
+	// Lazy: loaded eagerly, the tenant-filtered Obs is part of every range load, so Hibernate cannot tell a
+	// missing range from a filtered one and throws EntityFilterException for an obs that has no range
+	@OneToOne(fetch = FetchType.LAZY)
 	@MapsId
 	@JoinColumn(name = "obs_id", referencedColumnName = "obs_id", unique = true)
 	private Obs obs;

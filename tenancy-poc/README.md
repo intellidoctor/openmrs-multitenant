@@ -38,7 +38,10 @@ the database confirmed the target data unchanged and no injected rows.
 
 1. Hibernate 7 throws `EntityFilterException` for an optional to-one with no row when filters
    are active. `@TenantId` is itself a load-by-key filter (`_tenantId`), so this applies to it too.
-   `Obs.referenceRange` had to become a `many-to-one` with `not-found="ignore"`.
+   For `Obs.referenceRange` (an obs usually has no range), the fix is a lazy
+   `ObsReferenceRange.obs`: the range load then no longer involves the filtered `Obs`. An earlier
+   workaround, a `many-to-one` with `not-found="ignore"`, cascaded before the obs was saved and
+   overflowed the stack on every save of an obs with a range (`@MapsId` needs the obs first).
 2. A full search reindex run as root tags documents with `system`; tenants then miss them.
    Reindexing must run once per tenant.
 
