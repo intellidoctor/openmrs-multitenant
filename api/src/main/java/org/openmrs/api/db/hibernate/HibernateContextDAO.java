@@ -30,7 +30,6 @@ import org.hibernate.HibernateException;
 import org.hibernate.ScrollableResults;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
-import org.hibernate.search.mapper.orm.Search;
 import org.hibernate.search.mapper.orm.session.SearchSession;
 import org.hibernate.search.mapper.orm.work.SearchIndexingPlan;
 import org.hibernate.stat.QueryStatistics;
@@ -593,8 +592,8 @@ public class HibernateContextDAO implements ContextDAO {
 		indexingPlan.execute();
 		session.clear();
 
-		//Purge all search indexes of the given type
-		Search.mapping(sessionFactory).scope(type).workspace().purge();
+		//Purge the search index of the given type; a session workspace purges only the current tenant's documents
+		searchSession.workspace(type).purge();
 
 		FlushMode flushMode = session.getHibernateFlushMode();
 		CacheMode cacheMode = session.getCacheMode();
