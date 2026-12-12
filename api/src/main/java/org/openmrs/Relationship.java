@@ -96,6 +96,7 @@ public class Relationship extends BaseChangeableOpenmrsData {
 	 * @return the Relationship that was passed in, with state copied into it
 	 */
 	protected Relationship copyHelper(Relationship target) {
+		target.tenantId = tenantId;
 		target.personA = getPersonA();
 		target.relationshipType = getRelationshipType();
 		target.personB = getPersonB();

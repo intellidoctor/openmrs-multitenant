@@ -200,6 +200,7 @@ public abstract class ServiceOrder extends Order {
 	 * @return Returns the Order that was passed in, with state copied into it
 	 */
 	protected ServiceOrder cloneForDiscontinuingHelper(ServiceOrder target) {
+		copyTenantIdTo(target);
 		target.setCareSetting(getCareSetting());
 		target.setConcept(getConcept());
 		target.setAction(Action.DISCONTINUE);

@@ -466,6 +466,7 @@ public class DrugOrder extends Order {
 	@Override
 	public DrugOrder cloneForDiscontinuing() {
 		DrugOrder newOrder = new DrugOrder();
+		copyTenantIdTo(newOrder);
 		newOrder.setCareSetting(getCareSetting());
 		newOrder.setConcept(getConcept());
 		newOrder.setAction(DISCONTINUE);
