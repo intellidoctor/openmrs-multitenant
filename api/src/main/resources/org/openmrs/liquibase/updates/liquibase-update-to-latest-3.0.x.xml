@@ -362,4 +362,19 @@
 		<sql>UPDATE cohort_member SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = cohort_member.patient_id), 'system')</sql>
 	</changeSet>
 
+	<changeSet id="20261212-poc-tenant-id-providers-locations" author="poc-tenancy">
+		<comment>PoC: tenant discriminator on providers and locations, shared plus own; existing locations stay with the root tenant, providers take the tenant of their person, attributes the tenant of their owner</comment>
+		<addColumn tableName="location"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="location" indexName="location_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<addColumn tableName="location_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="location_attribute" indexName="location_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE location_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM location o WHERE o.location_id = location_attribute.location_id), 'system')</sql>
+		<addColumn tableName="provider"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="provider" indexName="provider_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE provider SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = provider.person_id), 'system')</sql>
+		<addColumn tableName="provider_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="provider_attribute" indexName="provider_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE provider_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM provider o WHERE o.provider_id = provider_attribute.provider_id), 'system')</sql>
+	</changeSet>
+
 </databaseChangeLog>

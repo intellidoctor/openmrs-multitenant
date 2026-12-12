@@ -17,6 +17,12 @@ public final class TenantContext {
 
 	public static final String SYSTEM = "system";
 
+	/**
+	 * Filter condition for shared plus own rows: a tenant sees the root tenant's rows and its own, the
+	 * root tenant sees every row
+	 */
+	public static final String SHARED_OR_OWN = "(:tenantId = 'system' OR tenant_id = :tenantId OR tenant_id = 'system')";
+
 	private static final ThreadLocal<String> CURRENT = new ThreadLocal<>();
 
 	private TenantContext() {
