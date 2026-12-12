@@ -117,9 +117,14 @@ public class HibernateContextDAO implements ContextDAO {
 			}
 
 			try {
-				candidateUser = session.createQuery(
-				    "from User u where (u.username = ?1 or u.systemId = ?2 or u.systemId = ?3) and u.retired = false",
-				    User.class).setParameter(1, login).setParameter(2, login).setParameter(3, loginWithDash).uniqueResult();
+				// system users are visible to tenants (shared), but only log in on their own tenant
+				candidateUser = session
+				        .createQuery(
+				            "from User u where (u.username = ?1 or u.systemId = ?2 or u.systemId = ?3) and u.retired = false"
+				                    + " and u.tenantId = ?4",
+				            User.class)
+				        .setParameter(1, login).setParameter(2, login).setParameter(3, loginWithDash)
+				        .setParameter(4, org.openmrs.tenancy.TenantContext.get()).uniqueResult();
 			} catch (HibernateException he) {
 				log.error("Got hibernate exception while logging in: '{}'", login, he);
 			} catch (Exception e) {

@@ -66,6 +66,7 @@ import org.slf4j.LoggerFactory;
 @Cacheable
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 @Audited
+@org.hibernate.annotations.Filter(name = "tenantFilter", condition = org.openmrs.tenancy.TenantContext.SHARED_OR_OWN)
 public class User extends BaseOpenmrsObject implements java.io.Serializable, Attributable<User>, Auditable, Retireable {
 
 	public static final long serialVersionUID = 2L;
@@ -78,10 +79,11 @@ public class User extends BaseOpenmrsObject implements java.io.Serializable, Att
 	@Column(name = "user_id")
 	private Integer userId;
 
-	@org.hibernate.annotations.TenantId
+	// Owning tenant, stamped at construction; system users are shared so tenants can resolve the
+	// creator of shared metadata, but login and credential changes stay within the user's tenant
 	@NotAudited
 	@Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
-	private String tenantId;
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
 
 	@ManyToOne(fetch = FetchType.EAGER)
 	@JoinColumn(name = "person_id", nullable = false)
@@ -434,6 +436,13 @@ public class User extends BaseOpenmrsObject implements java.io.Serializable, Att
 	 */
 	public void setSystemId(String systemId) {
 		this.systemId = systemId;
+	}
+
+	/**
+	 * @return the tenant that owns this user
+	 */
+	public String getTenantId() {
+		return tenantId;
 	}
 
 	/**

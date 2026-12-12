@@ -53,6 +53,7 @@ import org.openmrs.util.UserByNameComparator;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Repository;
 
 /**
@@ -724,6 +725,14 @@ public class HibernateUserDAO implements UserDAO {
 	 * credential as part of an operation of their own.
 	 */
 	private void saveLoginCredential(LoginCredential credential) {
+		// LoginCredential maps users without the tenant filter; system users are shared, so stop a tenant from
+		// changing their password, secret answer or activation key
+		String tenant = org.openmrs.tenancy.TenantContext.get();
+		User owner = credential.getUserId() == null ? null : getUser(credential.getUserId());
+		if (owner != null && !org.openmrs.tenancy.TenantContext.SYSTEM.equals(tenant)
+		        && !tenant.equals(owner.getTenantId())) {
+			throw new AccessDeniedException("Credentials of user " + owner.getUserId() + " belong to another tenant");
+		}
 		HibernateUtil.saveOrUpdate(sessionFactory.getCurrentSession(), credential);
 	}
 

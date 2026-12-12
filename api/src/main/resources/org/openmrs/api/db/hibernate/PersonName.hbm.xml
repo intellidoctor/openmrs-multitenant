@@ -90,7 +90,8 @@
 		<property name="voided" type="boolean" column="voided"
 			length="1" not-null="true" />
 
-		<filter name="tenantFilter" />
+		<!-- shared plus own for the persons behind system users, own only for the rest -->
+		<filter name="tenantFilter" condition="(:tenantId = 'system' OR tenant_id = :tenantId OR (tenant_id = 'system' AND exists (select 1 from users u where u.person_id = person_id)))" />
 
 	</class>
 
