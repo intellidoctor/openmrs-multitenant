@@ -253,6 +253,7 @@ public class Order extends BaseCustomizableData<OrderAttribute> implements FormR
 	 * @return Returns the Order that was passed in, with state copied into it
 	 */
 	protected Order copyHelper(Order target) {
+		target.tenantId = tenantId;
 		target.setPatient(getPatient());
 		target.setOrderType(getOrderType());
 		target.setConcept(getConcept());
@@ -890,6 +891,7 @@ public class Order extends BaseCustomizableData<OrderAttribute> implements FormR
 			target.setPreviousOrder(this);
 			target.setAutoExpireDate(getAutoExpireDate());
 		}
+		target.tenantId = tenantId;
 		target.setCareSetting(getCareSetting());
 		target.setConcept(getConcept());
 		target.setPatient(getPatient());
