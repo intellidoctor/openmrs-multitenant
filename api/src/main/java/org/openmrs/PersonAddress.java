@@ -45,6 +45,11 @@ import static org.apache.commons.lang3.StringUtils.defaultString;
 @Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
 public class PersonAddress extends BaseChangeableOpenmrsData implements java.io.Serializable, Cloneable, Comparable<PersonAddress>, Address {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	public static final long serialVersionUID = 343333L;
 
 	// Fields

@@ -48,6 +48,11 @@ import org.openmrs.util.OpenmrsUtil;
 @Audited
 public class Condition extends BaseFormRecordableOpenmrsData {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	private static final long serialVersionUID = 1L;
 
 	@Id

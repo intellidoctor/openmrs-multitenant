@@ -19,6 +19,10 @@ public class PatientProgramAttribute extends BaseAttribute<ProgramAttributeType,
 
 	private Integer patientProgramAttributeId;
 
+	// Owning tenant: hbm.xml mapped, so filtered by tenantFilter and stamped at construction
+	@org.hibernate.envers.NotAudited
+	private String tenantId = org.openmrs.tenancy.TenantContext.get();
+
 	@Override
 	public Integer getId() {
 		return getPatientProgramAttributeId();

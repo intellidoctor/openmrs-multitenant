@@ -40,6 +40,11 @@ import org.openmrs.util.UuidUtil;
 @Audited
 public class Allergy extends BaseFormRecordableOpenmrsData {
 
+	@org.hibernate.annotations.TenantId
+	@org.hibernate.envers.NotAudited
+	@jakarta.persistence.Column(name = "tenant_id", length = 64, nullable = false, updatable = false)
+	private String tenantId;
+
 	public static final long serialVersionUID = 1;
 
 	@Id

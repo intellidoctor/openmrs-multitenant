@@ -24,6 +24,8 @@
             </generator>
         </id>
 
+        <property name="tenantId" type="java.lang.String" column="tenant_id" length="64" not-null="true" update="false" access="field" />
+
         <many-to-one name="patientProgram" class="org.openmrs.PatientProgram" not-null="true" column="patient_program_id"/>
 
         <many-to-one name="attributeType" class="org.openmrs.ProgramAttributeType" not-null="true"
@@ -49,6 +51,8 @@
         <property name="voidReason" type="java.lang.String" column="void_reason" length="255"/>
 
         <property name="uuid" type="java.lang.String" column="uuid" length="38" unique="true"/>
+
+        <filter name="tenantFilter" />
 
     </class>
 

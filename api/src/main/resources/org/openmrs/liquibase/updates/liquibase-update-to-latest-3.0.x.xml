@@ -307,4 +307,59 @@
 		<createIndex tableName="patient_identifier" indexName="patient_identifier_tenant_id_idx"><column name="tenant_id"/></createIndex>
 	</changeSet>
 
+	<changeSet id="20261211-poc-tenant-id-clinical" author="poc-tenancy">
+		<comment>PoC: tenant discriminator on clinical tables; existing rows take the tenant of the patient, person, visit, encounter or parent row they belong to</comment>
+		<addColumn tableName="orders"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="orders" indexName="orders_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE orders SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = orders.patient_id), 'system')</sql>
+		<addColumn tableName="order_group"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="order_group" indexName="order_group_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE order_group SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = order_group.patient_id), 'system')</sql>
+		<addColumn tableName="order_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="order_attribute" indexName="order_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE order_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM orders o WHERE o.order_id = order_attribute.order_id), 'system')</sql>
+		<addColumn tableName="conditions"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="conditions" indexName="conditions_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE conditions SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = conditions.patient_id), 'system')</sql>
+		<addColumn tableName="encounter_diagnosis"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="encounter_diagnosis" indexName="encounter_diagnosis_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE encounter_diagnosis SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = encounter_diagnosis.patient_id), 'system')</sql>
+		<addColumn tableName="allergy"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="allergy" indexName="allergy_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE allergy SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = allergy.patient_id), 'system')</sql>
+		<addColumn tableName="allergy_reaction"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="allergy_reaction" indexName="allergy_reaction_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE allergy_reaction SET tenant_id = COALESCE((SELECT o.tenant_id FROM allergy o WHERE o.allergy_id = allergy_reaction.allergy_id), 'system')</sql>
+		<addColumn tableName="patient_program"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="patient_program" indexName="patient_program_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE patient_program SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = patient_program.patient_id), 'system')</sql>
+		<addColumn tableName="patient_state"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="patient_state" indexName="patient_state_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE patient_state SET tenant_id = COALESCE((SELECT o.tenant_id FROM patient_program o WHERE o.patient_program_id = patient_state.patient_program_id), 'system')</sql>
+		<addColumn tableName="patient_program_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="patient_program_attribute" indexName="patient_program_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE patient_program_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM patient_program o WHERE o.patient_program_id = patient_program_attribute.patient_program_id), 'system')</sql>
+		<addColumn tableName="medication_dispense"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="medication_dispense" indexName="medication_dispense_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE medication_dispense SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = medication_dispense.patient_id), 'system')</sql>
+		<addColumn tableName="person_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="person_attribute" indexName="person_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE person_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = person_attribute.person_id), 'system')</sql>
+		<addColumn tableName="person_address"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="person_address" indexName="person_address_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE person_address SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = person_address.person_id), 'system')</sql>
+		<addColumn tableName="relationship"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="relationship" indexName="relationship_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE relationship SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = relationship.person_a), 'system')</sql>
+		<addColumn tableName="visit_attribute"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="visit_attribute" indexName="visit_attribute_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE visit_attribute SET tenant_id = COALESCE((SELECT o.tenant_id FROM visit o WHERE o.visit_id = visit_attribute.visit_id), 'system')</sql>
+		<addColumn tableName="encounter_provider"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="encounter_provider" indexName="encounter_provider_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE encounter_provider SET tenant_id = COALESCE((SELECT o.tenant_id FROM encounter o WHERE o.encounter_id = encounter_provider.encounter_id), 'system')</sql>
+		<addColumn tableName="cohort_member"><column name="tenant_id" type="varchar(64)" defaultValue="system"><constraints nullable="false"/></column></addColumn>
+		<createIndex tableName="cohort_member" indexName="cohort_member_tenant_id_idx"><column name="tenant_id"/></createIndex>
+		<sql>UPDATE cohort_member SET tenant_id = COALESCE((SELECT o.tenant_id FROM person o WHERE o.person_id = cohort_member.patient_id), 'system')</sql>
+	</changeSet>
+
 </databaseChangeLog>
