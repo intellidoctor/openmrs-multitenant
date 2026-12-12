@@ -31,6 +31,7 @@ import org.openmrs.module.Module;
 import org.openmrs.module.ModuleException;
 import org.openmrs.module.ModuleFactory;
 import org.openmrs.scheduler.jobrunr.JobRequestHandlerAdapter;
+import org.openmrs.tenancy.TenantProvisioning;
 import org.openmrs.util.OpenmrsThreadPoolHolder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -76,6 +77,7 @@ public final class Daemon {
 		JobRequestHandlerAdapter.setDaemonCallerKey(CALLER_KEY);
 		RolePrivilegeCache.setDaemonCallerKey(CALLER_KEY);
 		GlobalPropertyCache.setDaemonCallerKey(CALLER_KEY);
+		TenantProvisioning.setDaemonCallerKey(CALLER_KEY);
 		// WebDaemon lives in the web module, which the api module cannot reference at compile time, so
 		// hand it the key reflectively.
 		try {
