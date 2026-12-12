@@ -11,6 +11,7 @@ package org.openmrs.scheduler.jobrunr;
 
 import org.jobrunr.jobs.lambdas.JobRequestHandler;
 import org.openmrs.scheduler.TaskData;
+import org.openmrs.tenancy.TenantContext;
 
 /**
  * Adapts a {@link TaskData} to a JobRunr {@link org.jobrunr.jobs.lambdas.JobRequest}.
@@ -23,6 +24,9 @@ public class JobRequestAdapter implements org.jobrunr.jobs.lambdas.JobRequest {
 
 	private String userSystemId;
 
+	// The tenant the job was queued from; null in jobs queued before tenants were recorded
+	private String tenantId;
+
 	// No-arg constructor required for serialization
 	public JobRequestAdapter() {
 	}
@@ -30,6 +34,7 @@ public class JobRequestAdapter implements org.jobrunr.jobs.lambdas.JobRequest {
 	public JobRequestAdapter(TaskData taskRequest, String userSystemId) {
 		this.taskRequest = taskRequest;
 		this.userSystemId = userSystemId;
+		this.tenantId = TenantContext.get();
 	}
 
 	@Override
@@ -43,5 +48,14 @@ public class JobRequestAdapter implements org.jobrunr.jobs.lambdas.JobRequest {
 
 	public String getUserSystemId() {
 		return userSystemId;
+	}
+
+	/**
+	 * @return the tenant the job was queued from, in which it runs; root for jobs queued before tenants
+	 *         were recorded
+	 * @since 3.0.0
+	 */
+	public String getTenantId() {
+		return tenantId == null ? TenantContext.SYSTEM : tenantId;
 	}
 }
