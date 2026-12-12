@@ -124,6 +124,7 @@ public class PatientProgram extends BaseChangeableOpenmrsData implements Customi
 	 * @return the PatientProgram that was passed in, with state copied into it
 	 */
 	protected PatientProgram copyHelper(PatientProgram target) {
+		target.tenantId = tenantId;
 		target.setPatient(this.getPatient());
 		target.setProgram(this.getProgram());
 		target.setLocation(this.getLocation());

@@ -851,6 +851,7 @@ public class Order extends BaseCustomizableData<OrderAttribute> implements FormR
 	 */
 	public Order cloneForDiscontinuing() {
 		Order newOrder = new Order();
+		copyTenantIdTo(newOrder);
 		newOrder.setCareSetting(getCareSetting());
 		newOrder.setConcept(getConcept());
 		newOrder.setAction(Action.DISCONTINUE);
@@ -859,6 +860,16 @@ public class Order extends BaseCustomizableData<OrderAttribute> implements FormR
 		newOrder.setOrderType(getOrderType());
 
 		return newOrder;
+	}
+
+	/**
+	 * Gives an order made from this one the same tenant, so it stays in the patient's tenant when it is
+	 * saved from a root session. Subclasses call it from their discontinuation copies.
+	 *
+	 * @param target the order made from this one
+	 */
+	protected void copyTenantIdTo(Order target) {
+		target.tenantId = tenantId;
 	}
 
 	/**
