@@ -398,4 +398,25 @@
 		<sql>UPDATE cohort SET tenant_id = COALESCE((SELECT u.tenant_id FROM users u WHERE u.user_id = cohort.creator), 'system')</sql>
 	</changeSet>
 
+	<changeSet id="20261213-poc-clinician-role" author="poc-tenancy">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM role WHERE role = 'Clinician'</sqlCheck>
+		</preConditions>
+		<comment>PoC: a non-superuser role for a tenant's clinicians, since the operator API refuses superuser roles; it reads and records patients, visits, encounters and observations</comment>
+		<insert tableName="role">
+			<column name="role" value="Clinician"/>
+			<column name="description" value="Reads and records patients, visits, encounters and observations in the user's tenant"/>
+			<column name="uuid" value="176098eb-af1d-4fdc-8f2b-dc82bb8ebc20"/>
+		</insert>
+		<sql>INSERT INTO role_privilege (role, privilege) SELECT 'Clinician', privilege FROM privilege WHERE privilege IN ('Get Patients', 'Add Patients', 'Edit Patients', 'Get Patient Identifiers', 'Add Patient Identifiers', 'Get Identifier Types', 'Get People', 'Add People', 'Get Visits', 'Add Visits', 'Edit Visits', 'Get Visit Types', 'Get Visit Attribute Types', 'Get Encounters', 'Add Encounters', 'Edit Encounters', 'Get Encounter Types', 'Get Encounter Roles', 'Get Observations', 'Add Observations', 'Edit Observations', 'Get Concepts', 'Get Locations', 'Get Providers')</sql>
+	</changeSet>
+
+	<changeSet id="20261213-poc-clinician-void-visits" author="poc-tenancy">
+		<preConditions onFail="MARK_RAN">
+			<sqlCheck expectedResult="0">SELECT COUNT(*) FROM role_privilege WHERE role = 'Clinician' AND privilege = 'Delete Visits'</sqlCheck>
+		</preConditions>
+		<comment>PoC: clinicians may void a visit, to withdraw one whose note could not be saved; purging stays with Purge Visits</comment>
+		<sql>INSERT INTO role_privilege (role, privilege) SELECT 'Clinician', privilege FROM privilege WHERE privilege = 'Delete Visits'</sql>
+	</changeSet>
+
 </databaseChangeLog>
